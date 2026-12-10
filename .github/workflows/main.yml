@@ -1,0 +1,40 @@
+
+name: Build Medha Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project ZIP
+        run: |
+          unzip -o MEDHA_FULL_PROJECT.zip -d project
+
+      - name: Find Gradle project
+        run: |
+          find project -name gradlew -type f
+
+      - name: Build APK
+        run: |
+          cd "$(dirname "$(find project -name gradlew -type f | head -1)")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Medha-APK
+          path: project/**/build/outputs/apk/**/*.apk
+          
