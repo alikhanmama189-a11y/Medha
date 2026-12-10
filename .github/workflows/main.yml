@@ -28,11 +28,26 @@ jobs:
         run: |
           find project -name gradlew -type f
 
+      
       - name: Build APK
         run: |
-          cd "$(dirname "$(find project -name gradlew -type f | head -1)")"
+          GRADLEW="$(find project -name gradlew -type f -print -quit)"
+          test -n "$GRADLEW"
+          cd "$(dirname "$GRADLEW")"
+
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
           chmod +x gradlew
           ./gradlew assembleDebug
+          
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
